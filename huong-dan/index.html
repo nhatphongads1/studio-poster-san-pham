@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn Studio Poster Sản Phẩm</title>
+<meta name="description" content="Ebook hướng dẫn từng bước: từ 1 ảnh sản phẩm làm ra bộ 10 poster bán hàng trong 3 phút.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap">
+<style>
+:root{--xanh:#1E5BD8;--xanh2:#3B7BFF;--dam:#0F3A99;--nhat:#EAF1FF;--chu:#0F1B33;--phu:#56627A;--vang:#FFD23F;--vien:#DCE4F2;--nen:#F4F7FC}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#D9DFEA}
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--chu);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:0}
+.trang{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;overflow:hidden;padding:18mm 17mm 20mm;box-shadow:0 10px 40px rgba(15,27,51,.18);page-break-after:always;break-after:page;display:flex;flex-direction:column}
+@media print{html{background:#fff}.trang{margin:0;box-shadow:none}}
+@media screen and (max-width:820px){.trang{width:100%;height:auto;min-height:0;margin:0 0 12px;padding:28px 18px 56px}}
+img{max-width:100%;display:block}
+.trang>*{flex-shrink:0}
+.so-buoc{align-self:flex-start}
+.khung-anh img{margin:0 auto}
+.thap img{max-height:50mm;width:auto}
+.vua img{max-height:78mm;width:auto}
+.chan{position:absolute;left:17mm;right:17mm;bottom:9mm;display:flex;justify-content:space-between;font-size:9.5pt;color:#8A94A8;border-top:1px solid var(--vien);padding-top:3mm}
+.chan b{color:var(--xanh)}
+
+/* bìa */
+.bia{background:linear-gradient(160deg,#0F3A99 0%,#1E5BD8 55%,#3B7BFF 100%);color:#fff;padding:20mm 17mm 16mm}
+.bia .nhan{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:2mm 4mm;border-radius:99px;font-size:10.5pt;font-weight:600;letter-spacing:.3px}
+.bia h1{font-size:34pt;line-height:1.18;font-weight:900;margin:7mm 0 4mm}
+.bia h1 span{color:var(--vang)}
+.bia p{color:#fff}
+.bia .phu{font-size:13pt;opacity:.92;line-height:1.5;max-width:150mm}
+.bia .anh-bia{margin:11mm -4mm 0;border-radius:5mm;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);background:#EEF2F9}
+.bia .duoi{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:11pt}
+.bia .duoi b{font-size:13pt}
+.bia .ba{display:flex;gap:4mm;margin-top:11mm}
+.bia .ba div{flex:1;background:rgba(255,255,255,.12);border-radius:4mm;padding:3.5mm 4mm;font-size:10.5pt;line-height:1.4}
+.bia .ba b{display:block;font-size:17pt;color:var(--vang)}
+
+/* nội dung */
+.so-buoc{display:inline-flex;align-items:center;gap:3mm;background:var(--nhat);color:var(--xanh);font-weight:800;font-size:11pt;padding:1.6mm 4mm 1.6mm 1.6mm;border-radius:99px;margin-bottom:4mm}
+.so-buoc i{font-style:normal;width:8mm;height:8mm;border-radius:50%;background:var(--xanh);color:#fff;display:grid;place-items:center;font-size:12pt}
+h2{font-size:23pt;line-height:1.2;font-weight:900;margin-bottom:3mm}
+h3{font-size:13.5pt;font-weight:800;margin:5mm 0 2.5mm}
+p,li{font-size:11.5pt;line-height:1.6;color:#2A3550}
+.dan{color:var(--phu);font-size:12pt;margin-bottom:5mm}
+ol.lam{list-style:none;counter-reset:b;display:grid;gap:2.6mm;margin:3mm 0}
+ol.lam li{counter-increment:b;position:relative;padding-left:10mm}
+ol.lam li::before{content:counter(b);position:absolute;left:0;top:.3mm;width:7mm;height:7mm;border-radius:50%;background:var(--xanh);color:#fff;font-weight:800;font-size:10pt;display:grid;place-items:center}
+ul.cham{list-style:none;display:grid;gap:2mm;margin:2mm 0}
+ul.cham li{padding-left:7mm;position:relative}
+ul.cham li::before{content:"✓";position:absolute;left:0;color:#13795B;font-weight:900}
+.khung-anh{border:1px solid var(--vien);border-radius:4mm;overflow:hidden;background:var(--nen);box-shadow:0 6px 20px rgba(15,27,51,.08)}
+.chu-thich{font-size:9.5pt;color:#8A94A8;text-align:center;margin-top:2mm}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:6mm;align-items:start}
+.hai-62{display:grid;grid-template-columns:1.1fr 1fr;gap:7mm;align-items:start}
+@media screen and (max-width:820px){.hai,.hai-62{grid-template-columns:1fr}}
+.meo{background:#FFF8E1;border-left:4px solid #F5B400;border-radius:3mm;padding:3.5mm 4.5mm;margin-top:4mm}
+.meo p,.meo li{font-size:10.8pt;color:#5A4500}
+.meo b.t{display:block;color:#9A6B00;font-size:10.5pt;margin-bottom:1mm}
+.luu-y{background:var(--nhat);border-left:4px solid var(--xanh);border-radius:3mm;padding:3.5mm 4.5mm;margin-top:4mm}
+.luu-y p,.luu-y li{font-size:10.8pt;color:#163A80}
+.luu-y b.t{display:block;color:var(--dam);font-size:10.5pt;margin-bottom:1mm}
+.the-o{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:4mm 0}
+.the-o div{border:1px solid var(--vien);border-radius:4mm;padding:4mm;background:#fff}
+.the-o b{display:block;font-size:12pt;margin:1.5mm 0}
+.the-o span{font-size:10pt;color:var(--phu);line-height:1.5;display:block}
+.the-o .ic{font-size:18pt}
+table.bang{width:100%;border-collapse:collapse;margin:3mm 0;font-size:10.8pt}
+.bang th,.bang td{border:1px solid var(--vien);padding:2.4mm 3mm;text-align:left;vertical-align:top;line-height:1.45}
+.bang th{background:var(--nhat);color:var(--dam);font-weight:800}
+.bang td:first-child{font-weight:700;white-space:nowrap}
+.link-to{display:block;text-align:center;background:var(--xanh);color:#fff;font-weight:800;font-size:15pt;padding:4.5mm;border-radius:4mm;margin:4mm 0;text-decoration:none;letter-spacing:.2px}
+.muc{display:grid;gap:2.4mm;margin-top:4mm}
+.muc>div{display:flex;align-items:center;gap:4mm;border:1px solid var(--vien);border-radius:3.5mm;padding:2.2mm 4mm}
+.muc i{font-style:normal;width:9mm;height:9mm;border-radius:2.5mm;background:var(--xanh);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.muc b{font-size:12pt}
+.muc span{font-size:10pt;color:var(--phu);display:block}
+.hoi b{display:block;font-size:11.5pt;margin-top:3.5mm;color:var(--chu)}
+.hoi p{font-size:10.8pt;margin-top:.8mm}
+.ket{margin-top:auto;background:linear-gradient(135deg,#0F3A99,#1E5BD8);color:#fff;border-radius:5mm;padding:6mm;text-align:center}
+.ket p{color:#fff}
+.ket .lon{font-size:15pt;font-weight:800;margin-bottom:2mm}
+.ket .nut{display:flex;gap:3mm;justify-content:center;margin-top:3mm;flex-wrap:wrap}
+.ket .nut a{background:#fff;color:var(--xanh);text-decoration:none;font-weight:800;font-size:10.5pt;padding:2.4mm 5mm;border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- ===== BÌA ===== -->
+<section class="trang bia">
+  <span class="nhan">📘 Ebook hướng dẫn · Miễn phí</span>
+  <h1>Từ <span>1 tấm ảnh</span> ra<br><span>10 poster</span> bán hàng<br>chỉ trong 3 phút</h1>
+  <p class="phu">Hướng dẫn dùng app <b>Studio Poster Sản Phẩm</b> — từng bước đơn giản, có hình minh hoạ. Ai cũng làm được, không cần biết thiết kế.</p>
+  <div class="anh-bia"><img src="anh/bo-10-poster.jpg" alt="Bộ 10 poster mẫu làm bằng app"></div>
+  <div class="ba">
+    <div><b>6 bước</b>làm theo là xong</div>
+    <div><b>0 đồng</b>AI tách nền ngay trên máy</div>
+    <div><b>3 khổ</b>Facebook · Vuông · TikTok</div>
+  </div>
+  <div class="duoi"><div><b>Nhật Phong</b><br>studio-poster-san-pham.vercel.app</div><div>Phiên bản 30/11/2026</div></div>
+</section>
+
+<!-- ===== GIỚI THIỆU ===== -->
+<section class="trang">
+  <h2>App này giúp bạn điều gì?</h2>
+  <p class="dan">Bạn bán hàng online nhưng không biết thiết kế? Chỉ cần <b>1 ảnh sản phẩm</b>, app tự làm ra <b>10 poster quảng cáo</b> đẹp, đồng bộ màu, mỗi tấm một kiểu — đăng Facebook, Zalo, TikTok được ngay.</p>
+  <div class="the-o">
+    <div><span class="ic">✂️</span><b>Tự tách nền</b><span>AI xoá nền ảnh sạch sẽ, chạy ngay trên máy bạn, không tốn tiền.</span></div>
+    <div><span class="ic">🎨</span><b>Tự chọn màu</b><span>App lấy màu từ chính sản phẩm, 10 tấm cùng một tông.</span></div>
+    <div><span class="ic">⚡</span><b>10 kiểu một lúc</b><span>Sang trọng, màu mạnh, bảng lợi ích, bìa bán hàng…</span></div>
+  </div>
+  <h3>Bạn cần chuẩn bị</h3>
+  <ul class="cham">
+    <li><b>1 ảnh sản phẩm</b> — chụp bằng điện thoại cũng được, đẹp nhất là chụp trên nền trắng hoặc nền trơn.</li>
+    <li><b>Vài dòng chữ</b> — tên sản phẩm, câu quảng cáo, giá, cách đặt hàng.</li>
+    <li><b>Máy tính hoặc điện thoại</b> có mạng. Không cần cài đặt, không cần đăng ký.</li>
+  </ul>
+  <h3>6 bước trong ebook</h3>
+  <div class="muc">
+    <div><i>1</i><div><b>Mở app</b><span>Vào đường link, thấy ngay màn hình làm việc</span></div></div>
+    <div><i>2</i><div><b>Tải ảnh sản phẩm</b><span>AI tự tách nền, tự làm nét</span></div></div>
+    <div><i>3</i><div><b>Điền chữ lên poster</b><span>Tên, câu quảng cáo, giá, 3 lợi ích, liên hệ</span></div></div>
+    <div><i>4</i><div><b>Chọn phong cách và màu</b><span>Tự nhiên · Sang trọng · Trẻ trung · Tối giản</span></div></div>
+    <div><i>5</i><div><b>Chọn khổ rồi bấm Tạo</b><span>4:5 Facebook · 1:1 Vuông · 9:16 TikTok</span></div></div>
+    <div><i>6</i><div><b>Xem và tải poster</b><span>Tải từng tấm hoặc cả bộ</span></div></div>
+  </div>
+  <div class="chan"><span>Studio Poster Sản Phẩm · Hướng dẫn sử dụng</span><b>2</b></div>
+</section>
+
+<!-- ===== BƯỚC 1 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>1</i>Bước 1</span>
+  <h2>Mở app</h2>
+  <p class="dan">Mở trình duyệt (Chrome, Cốc Cốc, Safari…) trên máy tính hoặc điện thoại, gõ địa chỉ:</p>
+  <a class="link-to" href="https://studio-poster-san-pham.vercel.app">studio-poster-san-pham.vercel.app</a>
+  <div class="khung-anh"><img src="anh/01-man-hinh-dau.png" alt="Màn hình đầu của app"></div>
+  <p class="chu-thich">Màn hình đầu: bên trái là 4 ô để điền, bên phải là nơi hiện poster.</p>
+  <h3>Màn hình có 2 phần</h3>
+  <ul class="cham">
+    <li><b>Bên trái</b> — 4 bước đánh số 1, 2, 3, 4. Bạn làm lần lượt từ trên xuống.</li>
+    <li><b>Bên phải</b> — "Bộ poster của bạn". Bấm tạo xong, 10 poster hiện ở đây.</li>
+  </ul>
+  <div class="meo"><b class="t">💡 Mẹo</b><p>Muốn thử trước cho quen tay? Bấm nút <b>"Chưa có ảnh? Dùng thử sản phẩm mẫu"</b> — app tự điền sẵn và tạo luôn 10 poster mẫu để bạn xem.</p></div>
+  <div class="chan"><span>Bước 1 · Mở app</span><b>3</b></div>
+</section>
+
+<!-- ===== BƯỚC 2 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>2</i>Bước 2</span>
+  <h2>Tải ảnh sản phẩm</h2>
+  <div class="hai-62">
+    <div>
+      <ol class="lam">
+        <li>Bấm vào <b>khung nét đứt</b> (hoặc kéo ảnh thả vào).</li>
+        <li>Chọn ảnh sản phẩm trong máy / điện thoại.</li>
+        <li>Chờ vài giây — thấy chữ xanh <b>"AI đã tách nền ✓"</b> là xong.</li>
+      </ol>
+      <h3>3 cách xử lý nền</h3>
+      <table class="bang">
+        <tr><th>Nút</th><th>Dùng khi nào</th></tr>
+        <tr><td>✨ AI tách nền</td><td>Nên dùng. Sạch nhất, kể cả sản phẩm trắng trên nền trắng.</td></tr>
+        <tr><td>Nhanh</td><td>Ảnh nền trắng trơn, máy yếu hoặc mất mạng.</td></tr>
+        <tr><td>Giữ nền</td><td>Muốn giữ nguyên ảnh, đặt trong khung.</td></tr>
+      </table>
+    </div>
+    <div class="khung-anh vua"><img src="anh/02-buoc1-anh.png" alt="Ô tải ảnh sản phẩm"></div>
+  </div>
+  <h3>AI tách nền trông như thế này</h3>
+  <div class="khung-anh thap"><img src="anh/truoc-sau-tach-nen.jpg" alt="Ảnh trước và sau khi tách nền"></div>
+  <p class="chu-thich">Trái: ảnh chụp trên nền trắng · Phải: app đã tách nền (ô caro = trong suốt).</p>
+  <div class="luu-y"><b class="t">ℹ️ Lần đầu dùng hơi chờ một chút</b><p>Lần đầu, máy tải "bộ não AI" khoảng 40MB (20–40 giây). Từ lần sau tách gần như ngay. Ảnh của bạn <b>không gửi lên mạng</b>. Ảnh nhỏ, mờ sẽ được app tự <b>làm nét</b>.</p></div>
+  <div class="chan"><span>Bước 2 · Tải ảnh sản phẩm</span><b>4</b></div>
+</section>
+
+<!-- ===== BƯỚC 3 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>3</i>Bước 3</span>
+  <h2>Điền chữ lên poster</h2>
+  <div class="hai-62">
+    <div>
+      <p class="dan">Gõ vào từng ô. Gõ tới đâu, poster đổi tới đó.</p>
+      <table class="bang">
+        <tr><th>Ô</th><th>Ví dụ</th></tr>
+        <tr><td>Tên sản phẩm</td><td>Serum Dưỡng Ẩm Hoa Cúc</td></tr>
+        <tr><td>Slogan</td><td>Da mềm mịn, rạng rỡ mỗi sáng</td></tr>
+        <tr><td>Giá</td><td>199.000đ</td></tr>
+        <tr><td>Liên hệ</td><td>Inbox Fanpage để đặt hàng</td></tr>
+        <tr><td>3 lợi ích</td><td>Chiết xuất hoa cúc dịu nhẹ<br>Thấm nhanh, không bết dính<br>Dùng được cho da nhạy cảm</td></tr>
+      </table>
+      <div class="meo"><b class="t">💡 Viết sao cho hay</b>
+        <ul class="cham"><li>Slogan <b>ngắn</b>, dưới 8 chữ, nói lợi ích khách nhận được.</li><li>Lợi ích mỗi dòng <b>3–6 chữ</b>.</li><li>Ô nào để trống, poster <b>không in</b> ô đó.</li></ul></div>
+    </div>
+    <div class="khung-anh"><img src="anh/03-buoc2-thong-tin.png" alt="Các ô điền thông tin"></div>
+  </div>
+  <div class="luu-y"><b class="t">⚠️ Nên tránh</b><p>Không hứa quá đà như "khỏi bệnh", "trị dứt điểm", "100% hiệu quả". Viết đúng sự thật để bán lâu dài và không bị nền tảng chặn quảng cáo.</p></div>
+  <div class="chan"><span>Bước 3 · Điền chữ lên poster</span><b>5</b></div>
+</section>
+
+<!-- ===== BƯỚC 4 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>4</i>Bước 4</span>
+  <h2>Chọn phong cách và màu</h2>
+  <div class="hai-62">
+    <div>
+      <h3 style="margin-top:0">4 phong cách thiết kế</h3>
+      <table class="bang">
+        <tr><th>Phong cách</th><th>Hợp với</th></tr>
+        <tr><td>Tự nhiên</td><td>Đồ ăn, thức uống, mỹ phẩm thiên nhiên</td></tr>
+        <tr><td>Sang trọng</td><td>Nước hoa, mỹ phẩm cao cấp, quà tặng</td></tr>
+        <tr><td>Trẻ trung</td><td>Đồ teen, phụ kiện, khuyến mãi, sale</td></tr>
+        <tr><td>Tối giản</td><td>Đồ gia dụng, thời trang basic, đồ handmade</td></tr>
+      </table>
+      <h3>Màu thương hiệu</h3>
+      <ul class="cham"><li><b>Tự lấy</b> (mặc định): app lấy màu từ chính sản phẩm.</li><li>Bấm 1 chấm màu để đổi, hoặc ô cầu vồng để chọn màu riêng.</li></ul>
+    </div>
+    <div class="khung-anh"><img src="anh/04-buoc3-phong-cach.png" alt="Chọn phong cách và màu"></div>
+  </div>
+  <h3>Cùng một poster, 4 phong cách khác nhau</h3>
+  <div class="khung-anh"><img src="anh/4-phong-cach.jpg" alt="4 phong cách thiết kế"></div>
+  <p class="chu-thich">Từ trái sang: Tự nhiên · Sang trọng · Trẻ trung · Tối giản</p>
+  <div class="chan"><span>Bước 4 · Phong cách và màu</span><b>6</b></div>
+</section>
+
+<!-- ===== BƯỚC 5 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>5</i>Bước 5</span>
+  <h2>Chọn khổ rồi bấm Tạo</h2>
+  <div class="hai-62">
+    <div>
+      <ol class="lam">
+        <li>Chọn <b>khổ poster</b> theo nơi bạn đăng.</li>
+        <li>Bấm nút xanh to <b>"TẠO BỘ 10 POSTER"</b>.</li>
+        <li>Chờ 1–2 giây, 10 poster hiện ra bên phải.</li>
+      </ol>
+      <table class="bang">
+        <tr><th>Khổ</th><th>Đăng ở đâu</th></tr>
+        <tr><td>4:5</td><td>Facebook, Instagram (đẹp nhất trên bảng tin)</td></tr>
+        <tr><td>1:1</td><td>Zalo, Shopee, ảnh vuông</td></tr>
+        <tr><td>9:16</td><td>TikTok, Story, Reels (dọc toàn màn hình)</td></tr>
+      </table>
+    </div>
+    <div class="khung-anh"><img src="anh/05-buoc4-kho-va-nut-tao.png" alt="Chọn khổ và nút tạo"></div>
+  </div>
+  <h3>Một poster ở 3 khổ</h3>
+  <div class="khung-anh"><img src="anh/3-kho.jpg" alt="3 khổ poster"></div>
+  <div class="meo"><b class="t">💡 Đổi khổ không cần làm lại</b><p>Đã tạo rồi vẫn đổi khổ, đổi màu, sửa chữ thoải mái — cả 10 poster tự cập nhật theo.</p></div>
+  <div class="chan"><span>Bước 5 · Khổ poster và nút Tạo</span><b>7</b></div>
+</section>
+
+<!-- ===== BƯỚC 6 ===== -->
+<section class="trang">
+  <span class="so-buoc"><i>6</i>Bước 6</span>
+  <h2>Xem và tải poster</h2>
+  <div class="khung-anh"><img src="anh/06-ket-qua.png" alt="Bộ poster sau khi tạo" style="max-height:128mm;width:100%;object-fit:cover;object-position:top"></div>
+  <div class="hai" style="margin-top:5mm">
+    <div>
+      <h3 style="margin-top:0">Tải về máy</h3>
+      <ol class="lam">
+        <li>Kéo xuống xem 10 poster, chọn tấm ưng ý.</li>
+        <li>Bấm <b>"Tải PNG"</b> dưới poster đó.</li>
+        <li>Ảnh lưu vào thư mục <b>Tải xuống</b> (điện thoại: Thư viện ảnh / Tệp).</li>
+      </ol>
+      <div class="luu-y"><b class="t">🔓 Bản Thường và bản PRO</b><p><b>Thường (miễn phí):</b> xem đủ 10 tấm, tải 3 tấm đầu.<br><b>PRO 99K:</b> tải đủ 10 tấm + cả bộ .zip. Nhắn Zalo cho Phong để mở khoá.</p></div>
+    </div>
+    <div class="khung-anh vua"><img src="anh/07-the-poster.png" alt="Nút Tải PNG và Dựng cảnh AI"></div>
+  </div>
+  <div class="chan"><span>Bước 6 · Xem và tải poster</span><b>8</b></div>
+</section>
+
+<!-- ===== NÂNG CAO ===== -->
+<section class="trang">
+  <h2>Thêm 2 điều hay</h2>
+  <div class="hai-62">
+    <div>
+      <h3 style="margin-top:0">✨ Dựng cảnh AI như ảnh chụp studio</h3>
+      <p>Mỗi poster có nút <b>"Dựng cảnh AI"</b>. Bấm vào, app soạn sẵn một <b>câu lệnh chuyên nghiệp</b> (theo đúng quy trình art director) để bạn:</p>
+      <ol class="lam">
+        <li>Bấm <b>"Sao chép câu lệnh"</b>.</li>
+        <li>Mở <b>ChatGPT</b> hoặc <b>Gemini</b>, gửi kèm ảnh sản phẩm.</li>
+        <li>Dán câu lệnh, gửi đi — AI dựng cảnh như ảnh chụp thật.</li>
+      </ol>
+      <div class="meo"><b class="t">💡 Giữ đúng sản phẩm</b><p>Câu lệnh đã có sẵn phần "khoá sản phẩm": AI không được đổi nhãn, logo, màu chai. Bạn vẫn nên soi lại nhãn trước khi đăng.</p></div>
+    </div>
+    <div class="khung-anh"><img src="anh/09-hop-dung-canh-ai.png" alt="Hộp Dựng cảnh AI"></div>
+  </div>
+  <div class="hai-62" style="margin-top:6mm">
+    <div>
+      <h3 style="margin-top:0">📱 Dùng ngay trên điện thoại</h3>
+      <p>Mở cùng đường link trên điện thoại. Các bước giống hệt: kéo xuống làm lần lượt 1 → 4, bấm Tạo, poster hiện ở dưới cùng.</p>
+      <ul class="cham"><li>Chụp sản phẩm xong làm poster luôn, không cần máy tính.</li><li>Tải về là có trong máy, đăng Facebook / Zalo / TikTok ngay.</li></ul>
+    </div>
+    <div class="khung-anh" style="max-width:56mm;justify-self:center"><img src="anh/10-dien-thoai.png" alt="App trên điện thoại"></div>
+  </div>
+  <div class="chan"><span>Dựng cảnh AI · Dùng trên điện thoại</span><b>9</b></div>
+</section>
+
+<!-- ===== MẸO + HỎI ĐÁP ===== -->
+<section class="trang">
+  <h2>Mẹo chụp ảnh đẹp</h2>
+  <ul class="cham">
+    <li>Đặt sản phẩm trên <b>tờ giấy trắng</b> hoặc bàn trơn, gần cửa sổ có ánh sáng tự nhiên.</li>
+    <li>Chụp <b>thẳng mặt</b>, sản phẩm chiếm khoảng 2/3 khung hình, không bị cắt mất nắp hay đáy.</li>
+    <li>Lau sạch sản phẩm, tránh bóng đèn chói lên nhãn.</li>
+    <li>Dùng ảnh <b>rõ nét, kích thước lớn</b> — ảnh tải trên mạng thường nhỏ và mờ.</li>
+  </ul>
+  <h2 style="margin-top:7mm">Hỏi nhanh – đáp gọn</h2>
+  <div class="hoi">
+    <b>Có mất tiền không?</b><p>Không. Tạo và tải 3 poster đầu hoàn toàn miễn phí. Bản PRO 99K tải đủ 10 tấm + .zip.</p>
+    <b>Ảnh của tôi có bị gửi lên mạng không?</b><p>Không. Ảnh được xử lý ngay trên máy của bạn.</p>
+    <b>Tách nền còn sót viền / mất một góc?</b><p>Chọn lại nút "✨ AI tách nền". Nếu vẫn chưa đẹp, chụp lại trên nền trơn khác màu với sản phẩm.</p>
+    <b>Chờ mãi chưa thấy "AI đã tách nền"?</b><p>Lần đầu cần 20–40 giây để tải AI. Mạng yếu thì chọn nút "Nhanh".</p>
+    <b>Chữ dài quá bị nhỏ?</b><p>Rút ngắn tên và slogan. Poster đẹp nhất khi chữ ngắn, rõ.</p>
+    <b>Lần sau mở lại có mất chữ đã gõ không?</b><p>Không. App tự nhớ chữ và ảnh gần nhất trên máy của bạn.</p>
+  </div>
+  <div class="ket">
+    <p class="lon">Làm xong bộ poster đầu tiên rồi chứ? 🎉</p>
+    <p>Tham gia nhóm để nhận mẫu mới, mẹo bán hàng và góp ý cho app.</p>
+    <div class="nut"><a href="https://www.facebook.com/groups/1703456918225381">Nhóm Facebook</a><a href="https://zalo.me/g/bpdaphoeyvvg4xaaafax">Nhóm Zalo</a><a href="https://studio-poster-san-pham.vercel.app">Mở app</a></div>
+    <p style="margin-top:3mm;font-size:9.5pt;opacity:.85">Ứng dụng do Nhật Phong tự làm – mời dùng thử và góp ý</p>
+  </div>
+  <div class="chan"><span>Mẹo và hỏi đáp</span><b>10</b></div>
+</section>
+
+</body>
+</html>

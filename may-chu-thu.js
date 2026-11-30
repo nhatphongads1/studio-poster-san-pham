@@ -19,7 +19,7 @@ http.createServer((req, res) => {
     let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { req.body = b; taoAnhAI(req, res); });
     return;
   }
-  const p = path.normalize(path.join(GOC, url === "/" ? "index.html" : url));
+  const p = path.normalize(path.join(GOC, url.endsWith("/") ? url + "index.html" : url));
   if (!p.startsWith(GOC) || /[\/]\.(env|git|claude)/.test(p.slice(GOC.length))) { res.statusCode = 403; return res.end("Cấm"); }
   fs.readFile(p, (err, data) => {
     if (err) { res.statusCode = 404; return res.end("Không có"); }

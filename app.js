@@ -145,6 +145,7 @@
     else if (S.nen === "ai" && coAI) datNhan("AI đã tách nền ✓" + them);
     else if (S.nen === "ai" && anhAI === "dang") datNhan("AI đang tách nền…", "dang");
     else datNhan(r.cutout ? "Đã tách nền nhanh ✓" + them : "Ảnh có nền – đặt trong khung" + them, r.cutout ? "" : "anh");
+    if (trong || (S.nen === "ai" && coAI)) $("nenHint").textContent = "AI tách nền chạy ngay trên máy, miễn phí — ảnh không gửi lên mạng.";
     if (S.nen !== "ai") $("nenHint").textContent = S.nen === "giu" ? "Giữ nguyên nền ảnh, đặt sản phẩm trong khung ảnh." : "Xoá nhanh nền trắng / nền một màu (hợp với ảnh nền trơn).";
     veMau(); veLai();
   }
