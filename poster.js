@@ -18,14 +18,27 @@
   }
   function hsl(h, s, l, a) { h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
     return "hsla(" + h.toFixed(1) + "," + (s * 100).toFixed(1) + "%," + (l * 100).toFixed(1) + "%," + (a == null ? 1 : a) + ")"; }
-  function bangMau(hex) {
-    var c = hexRgb(hex), x = rgbHsl(c[0], c[1], c[2]), h = x[0], s = Math.max(.35, Math.min(.85, x[1]));
-    if (x[1] < .08) s = .08; // màu xám: giữ trung tính
+  /* Phong cách thiết kế (designer): chỉnh bảng màu, kiểu chữ tiêu đề, độ hạt phim, viền tối góc */
+  var PHONG = {
+    "tu-nhien": { ten: "Natural fresh", s: 1, lb: .48, ld: .3, gold: "#E9C46A", sun: "#FFD23F", vig: .1, grain: .05,
+      ai: "Style: natural and fresh, soft daylight, gentle saturation, clean organic feel." },
+    "sang-trong": { ten: "Luxury", s: .72, lb: .36, ld: .2, gold: "#D9B45B", sun: "#E8CB7A", vig: .28, grain: .08, serif: 1,
+      ai: "Style: luxury editorial, deep rich tones, warm gold accents, low-key dramatic lighting, refined restraint." },
+    "tre-trung": { ten: "Youthful", s: 1.25, lb: .52, ld: .32, gold: "#FFC93C", sun: "#FFD23F", vig: 0, grain: .03,
+      ai: "Style: youthful and energetic, vivid saturated color blocking, bright high-key light, playful dynamic angles." },
+    "toi-gian": { ten: "Minimal", s: .5, lb: .46, ld: .28, gold: "#E6DCCB", sun: "#F4EFE6", vig: 0, grain: .04, nhe: 1,
+      ai: "Style: minimal and airy, muted soft palette, lots of negative space, soft diffused light, very few props." }
+  };
+  var PC = PHONG["tu-nhien"];
+  function bangMau(hex, pc) {
+    var T = PHONG[pc] || PC || PHONG["tu-nhien"];
+    var c = hexRgb(hex), x = rgbHsl(c[0], c[1], c[2]), h = x[0], s = Math.max(.35, Math.min(.85, x[1])) * T.s;
+    s = Math.max(.12, Math.min(.95, s)); if (x[1] < .08) s = .08; // màu xám: giữ trung tính
     return {
       h: h, s: s, hex: hex,
-      base: hsl(h, s, .48), dark: hsl(h, s * .9, .3), deep: hsl(h, s * .75, .14),
+      base: hsl(h, s, T.lb), dark: hsl(h, s * .9, T.ld), deep: hsl(h, s * .75, T.ld * .45),
       light: hsl(h, s * .55, .85), pale: hsl(h, s * .4, .95), mid: hsl(h, s * .7, .66),
-      ink: hsl(h, Math.min(.4, s), .13), accent: hsl(h + 180, .75, .6), gold: "#E9C46A", sun: "#FFD23F",
+      ink: hsl(h, Math.min(.4, s), .13), accent: hsl(h + 180, .75, .6), gold: T.gold, sun: T.sun,
       a: function (l, a, ds) { return hsl(h, s * (ds || 1), l, a); }
     };
   }
@@ -62,6 +75,8 @@
   /* Vẽ khối chữ; y = mép trên khối. Trả về y mép dưới. Khoảng dòng theo cỡ chữ (chừa dấu tiếng Việt). */
   function khoi(ctx, text, x, y, o) {
     if (!text) return y;
+    if (PC.serif && o.fam === SANS && o.w >= 800) o = Object.assign({}, o, { fam: SERIF, w: 700 });
+    else if (PC.nhe && o.w >= 800) o = Object.assign({}, o, { w: 700 });
     var r = vua(ctx, o.upper ? String(text).toUpperCase() : text, o), lh = r.s * (o.lh || (o.upper ? 1.3 : 1.28));
     ctx.font = F(o.w, r.s, o.fam); ctx.fillStyle = o.color; ctx.textAlign = o.align || "left"; ctx.textBaseline = "alphabetic";
     if (o.spacing && "letterSpacing" in ctx) ctx.letterSpacing = o.spacing + "px";
@@ -71,8 +86,8 @@
     return y + r.s * 1.0 + (r.lines.length - 1) * lh + r.s * .32;
   }
   function vienTron(ctx, x, y, r, fill) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); }
-  function bongSan(ctx, cx, y, w, alpha) {
-    ctx.save(); ctx.translate(cx, y); ctx.scale(1, .16);
+  function bongSan(ctx, cx, y, w, alpha, dep) {
+    ctx.save(); ctx.translate(cx, y); ctx.scale(1, dep || .16);
     var g = ctx.createRadialGradient(0, 0, 0, 0, 0, w / 2); g.addColorStop(0, "rgba(0,0,0," + alpha + ")"); g.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w / 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
@@ -106,7 +121,7 @@
   function veSP(ctx, P, o) {
     var d = kichThuoc(P, o.maxW, o.maxH), x = -d.w / 2, y = -d.h;
     ctx.save(); ctx.translate(o.cx, o.bottom); if (o.rot) ctx.rotate(o.rot * Math.PI / 180);
-    if (o.floor !== false && P.cutout) bongSan(ctx, 0, 0, d.w * 1.15, o.floorA || .38);
+    if (o.floor !== false && P.cutout) { bongSan(ctx, 0, 0, d.w * 1.15, o.floorA || .38); bongSan(ctx, 0, -1, d.w * .72, (o.floorA || .38) * .85, .07); }
     if (o.reflect && P.cutout) {
       var t = document.createElement("canvas"); t.width = Math.ceil(d.w); t.height = Math.ceil(d.h * .32);
       var tc = t.getContext("2d"); tc.translate(0, d.h); tc.scale(1, -1); tc.drawImage(P.img, 0, 0, d.w, d.h); tc.setTransform(1, 0, 0, 1, 0, 0);
@@ -330,20 +345,31 @@
     "Social-commerce cover: product centered inside a large clean white circle on a saturated brand-color field, bold yet uncluttered, ample empty space at top and bottom for later copy (keep it empty)."
   ];
   var KHOA_SP = "STRICT PRODUCT REFERENCE LOCK: preserve the exact product identity, silhouette, proportions, color, material, texture, finish, packaging, logo, label, visible typography, accessories, and quantity from the reference image. Change only the background, supporting props, composition, camera viewpoint, and lighting. NO NEW TEXT: no added words, letters, numbers, slogans, price, badge, watermark, logo, pseudo-text, or decorative typography anywhere. Do not rewrite or replace existing label text. No duplicate product, no altered packaging, no invented parts, no warped geometry, no floating objects, no mismatched shadows, and no props covering the product.";
-  function cauLenh(i, M, khoTen) {
+  function cauLenh(i, M, khoTen, pc) {
     return "Create a professional commercial product poster photograph using the attached product image as the direct visual reference.\n" +
-      "Concept " + (i + 1) + "/10 — " + VAI_AI[i] + "\n" +
+      "Concept " + (i + 1) + "/10 — " + VAI_AI[i] + "\n" + ((PHONG[pc] || PHONG["tu-nhien"]).ai) + "\n" +
       "Campaign system: one unified palette built around " + M.hex + " (hue " + Math.round(M.h) + "), with soft tints and a deep shade of the same hue; one consistent soft-key lighting signature across the set. " +
       "Realistic contact shadows, accurate reflections, coherent perspective and scale, crisp label edges, clean masking without halos. Aspect ratio " + khoTen + ".\n" + KHOA_SP;
   }
 
   /* ---------- vẽ một poster ---------- */
-  function ve(canvas, i, H, P, D, mauHex) {
-    canvas.width = W; canvas.height = H;
-    var ctx = canvas.getContext("2d"), M = bangMau(mauHex);
+  var hatPhim = null;
+  function hoanThien(ctx, H) {
+    if (PC.vig) { var g = ctx.createRadialGradient(W / 2, H * .46, Math.min(W, H) * .42, W / 2, H / 2, Math.hypot(W, H) * .62);
+      g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0," + PC.vig + ")"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+    if (PC.grain) {
+      if (!hatPhim) { hatPhim = document.createElement("canvas"); hatPhim.width = hatPhim.height = 256; var t = hatPhim.getContext("2d"), d = t.createImageData(256, 256), r = rand(42);
+        for (var q = 0; q < d.data.length; q += 4) { var v = 128 + (r() - .5) * 200; d.data[q] = d.data[q + 1] = d.data[q + 2] = v; d.data[q + 3] = 255; } t.putImageData(d, 0, 0); }
+      ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.globalAlpha = PC.grain; ctx.fillStyle = ctx.createPattern(hatPhim, "repeat"); ctx.fillRect(0, 0, W, H); ctx.restore();
+    }
+  }
+  function ve(canvas, i, H, P, D, mauHex, pc) {
+    canvas.width = W; canvas.height = H; PC = PHONG[pc] || PHONG["tu-nhien"];
+    var ctx = canvas.getContext("2d"), M = bangMau(mauHex, pc);
     ctx.save(); L[i].ve(ctx, H, P, D, M); ctx.restore();
+    ctx.save(); hoanThien(ctx, H); ctx.restore();
     return canvas;
   }
 
-  window.Poster = { BO_CUC: L, ve: ve, bangMau: bangMau, cauLenh: cauLenh, W: W };
+  window.Poster = { BO_CUC: L, ve: ve, bangMau: bangMau, cauLenh: cauLenh, W: W, PHONG: PHONG };
 })();

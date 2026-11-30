@@ -12,45 +12,78 @@
     li1: "Chiết xuất hoa cúc dịu nhẹ", li2: "Thấm nhanh, không bết dính", li3: "Dùng được cho da nhạy cảm" };
 
   var $ = function (id) { return document.getElementById(id); };
-  var S = { mau: "auto", kho: "4:5", co: 100, xoaNen: true, d: {} };
+  var S = { mau: "auto", kho: "4:5", co: 100, nen: "ai", pc: "tu-nhien", d: {} };
   var goc = null, SP = null, mauTuDong = "#1E5BD8", daTao = false, the = [];
 
   function doc() { try { var v = JSON.parse(localStorage.getItem(KHOA) || "null"); if (v) Object.assign(S, v); } catch (e) {} }
   function ghi() { try { localStorage.setItem(KHOA, JSON.stringify(S)); } catch (e) {} }
   function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("show"); }, 2600); }
 
-  /* ---------- xử lý ảnh: phát hiện nền trong suốt, xoá nền trắng/đơn sắc, cắt sát, lấy màu ---------- */
-  function xuLy(img) {
-    var max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-    var w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  /* ---------- xử lý ảnh: nền trong suốt / AI tách nền / xoá nền trắng nhanh, khử viền, làm nét, cắt sát, lấy màu ---------- */
+  function mauVien(p, w, h) {
+    var vien = [], i, j; for (i = 0; i < w; i += 2) { vien.push(i, i + (h - 1) * w); } for (j = 0; j < h; j += 2) { vien.push(j * w, j * w + w - 1); }
+    var r = 0, g = 0, b = 0, n = 0; vien.forEach(function (q) { if (p[q * 4 + 3] < 16) return; r += p[q * 4]; g += p[q * 4 + 1]; b += p[q * 4 + 2]; n++; });
+    return { vien: vien, trong: 1 - n / vien.length, r: n ? r / n : 255, g: n ? g / n : 255, b: n ? b / n : 255 };
+  }
+  function laTrongSuot(img) {
+    var c = document.createElement("canvas"), k = Math.min(1, 300 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+    var x = c.getContext("2d"); x.drawImage(img, 0, 0, c.width, c.height);
+    try { return mauVien(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height).trong > .2; } catch (e) { return false; }
+  }
+  /* che: "nhanh" = xoá nền trắng/đơn sắc bằng loang màu; "giu" = giữ nền; "san" = ảnh AI đã tách; nen = màu nền gốc (khử viền) */
+  function xuLy(img, che, nen) {
+    var max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    var w = Math.round((img.naturalWidth || img.width) * k), h = Math.round((img.naturalHeight || img.height) * k);
     var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
     var data; try { data = x.getImageData(0, 0, w, h); } catch (e) { return { img: c, cutout: true, mau: null }; }
-    var p = data.data, vien = [], i, j;
-    for (i = 0; i < w; i += 2) { vien.push(i, i + (h - 1) * w); } for (j = 0; j < h; j += 2) { vien.push(j * w, j * w + w - 1); }
-    var trong = vien.filter(function (q) { return p[q * 4 + 3] < 16; }).length / vien.length, cutout = trong > .2;
-    if (!cutout && S.xoaNen) {
-      var r = 0, g = 0, b = 0; vien.forEach(function (q) { r += p[q * 4]; g += p[q * 4 + 1]; b += p[q * 4 + 2]; }); r /= vien.length; g /= vien.length; b /= vien.length;
-      var kc = function (q) { var dr = p[q * 4] - r, dg = p[q * 4 + 1] - g, db = p[q * 4 + 2] - b; return Math.sqrt(dr * dr + dg * dg + db * db); };
-      var gan = vien.filter(function (q) { return kc(q) < 40; }).length / vien.length;
+    var p = data.data, q, qx, mv = mauVien(p, w, h), vien = mv.vien, cutout = mv.trong > .2;
+    if (!cutout && che === "nhanh") {
+      var r = mv.r, g = mv.g, b = mv.b, kn = function (q) { var dr = p[q * 4] - r, dg = p[q * 4 + 1] - g, db = p[q * 4 + 2] - b; return Math.sqrt(dr * dr + dg * dg + db * db); };
+      var gan = vien.filter(function (q) { return kn(q) < 40; }).length / vien.length;
       if (gan > .82) {
-        var tol = 46, seen = new Uint8Array(w * h), st = vien.filter(function (q) { return kc(q) < tol; });
+        var tol = 46, seen = new Uint8Array(w * h), st = vien.filter(function (q) { return kn(q) < tol; });
         st.forEach(function (q) { seen[q] = 1; });
-        while (st.length) { var q = st.pop(), qx = q % w; p[q * 4 + 3] = 0;
+        while (st.length) { q = st.pop(); qx = q % w; p[q * 4 + 3] = 0;
           var nb = [qx > 0 ? q - 1 : -1, qx < w - 1 ? q + 1 : -1, q - w, q + w];
-          for (var n = 0; n < 4; n++) { var z = nb[n]; if (z < 0 || z >= w * h || seen[z]) continue; seen[z] = 1; if (kc(z) < tol) st.push(z); } }
-        // viền mềm: điểm sát nền, hơi giống màu nền thì làm trong một phần
+          for (var n = 0; n < 4; n++) { var z = nb[n]; if (z < 0 || z >= w * h || seen[z]) continue; seen[z] = 1; if (kn(z) < tol) st.push(z); } }
         for (q = 0; q < w * h; q++) { if (!p[q * 4 + 3]) continue; qx = q % w;
           if ((qx > 0 && !p[(q - 1) * 4 + 3]) || (qx < w - 1 && !p[(q + 1) * 4 + 3]) || (q >= w && !p[(q - w) * 4 + 3]) || (q + w < w * h && !p[(q + w) * 4 + 3])) {
-            var d0 = kc(q); if (d0 < tol * 2.2) p[q * 4 + 3] = Math.round(255 * Math.max(.25, (d0 - tol) / (tol * 1.2))); } }
-        x.putImageData(data, 0, 0); cutout = true;
+            var d0 = kn(q); if (d0 < tol * 2.2) p[q * 4 + 3] = Math.round(255 * Math.max(.25, (d0 - tol) / (tol * 1.2))); } }
+        nen = { r: r, g: g, b: b }; cutout = true;
       }
     }
-    // cắt sát
-    var x0 = w, y0 = h, x1 = 0, y1 = 0;
+    if (cutout) {
+      // khử viền: điểm bán trong suốt còn lẫn màu nền cũ → tách màu nền ra; dọn hạt mờ lẻ
+      for (q = 0; q < w * h; q++) { var a = p[q * 4 + 3];
+        if (a < 14) { p[q * 4 + 3] = 0; continue; } if (a > 244) { p[q * 4 + 3] = 255; continue; }
+        if (nen) { var al = a / 255; for (var ch = 0; ch < 3; ch++) { var bg = ch === 0 ? nen.r : ch === 1 ? nen.g : nen.b;
+          p[q * 4 + ch] = Math.max(0, Math.min(255, Math.round((p[q * 4 + ch] - bg * (1 - al)) / al))); } } }
+      x.putImageData(data, 0, 0);
+    }
+    var x0 = w, y0 = h, x1 = 0, y1 = 0, i, j;
     if (cutout) { for (j = 0; j < h; j++) for (i = 0; i < w; i++) if (p[(j * w + i) * 4 + 3] > 16) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } }
     if (!cutout || x1 <= x0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
     var o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
-    return { img: o, cutout: cutout, mau: layMau(p, w, h, cutout) };
+    var net = lamNet(o);
+    return { img: net || o, cutout: cutout, net: !!net, mau: layMau(p, w, h, cutout) };
+  }
+  /* Ảnh nhỏ (cạnh dài < 1000px): phóng từng bước mượt + làm nét viền (unsharp mask) — theo Skill tăng chất lượng, chạy trên máy */
+  function lamNet(src) {
+    var dai = Math.max(src.width, src.height); if (dai >= 1000) return null;
+    var dich = Math.min(3, 1300 / dai), cur = src, kc = 1;
+    while (kc < dich - .01) { var b = Math.min(2, dich / kc), n = document.createElement("canvas");
+      n.width = Math.round(cur.width * b); n.height = Math.round(cur.height * b); var nx = n.getContext("2d");
+      nx.imageSmoothingEnabled = true; nx.imageSmoothingQuality = "high"; nx.drawImage(cur, 0, 0, n.width, n.height); cur = n; kc *= b; }
+    try {
+      var w = cur.width, h = cur.height, cx = cur.getContext("2d"), d = cx.getImageData(0, 0, w, h);
+      var m = document.createElement("canvas"); m.width = w; m.height = h; var mx = m.getContext("2d"); mx.filter = "blur(1.4px)"; mx.drawImage(cur, 0, 0);
+      var bl = mx.getImageData(0, 0, w, h).data, p = d.data, amt = .7;
+      for (var q = 0; q < p.length; q += 4) { if (p[q + 3] < 8) continue;
+        for (var c = 0; c < 3; c++) { var v = p[q + c] + (p[q + c] - bl[q + c]) * amt; p[q + c] = v < 0 ? 0 : v > 255 ? 255 : v; } }
+      cx.putImageData(d, 0, 0);
+    } catch (e) {}
+    return cur;
   }
   function layMau(p, w, h, cutout) {
     var bin = new Array(24).fill(0), sum = []; for (var b = 0; b < 24; b++) sum.push([0, 0, 0, 0]);
@@ -67,7 +100,7 @@
   function napAnh(src, ten, luu, xong) {
     var im = new Image();
     im.onload = function () {
-      goc = im; xuLyLai(); $("fileName").textContent = ten || "san-pham.png";
+      goc = im; anhAI = null; nenGoc = null; phien++; xuLyLai(); $("fileName").textContent = ten || "san-pham.png";
       $("dropEmpty").hidden = true; $("dropFilled").hidden = false; if (xong) xong();
       if (luu) { try { var c = document.createElement("canvas"), k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
         c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
@@ -76,11 +109,57 @@
     im.onerror = function () { toast("Không đọc được ảnh này, anh/chị thử ảnh JPG hoặc PNG khác nhé."); };
     im.src = src;
   }
+  /* ---------- AI tách nền ngay trên máy (IMG.LY, mô hình ISNet) — miễn phí, ảnh không rời máy ---------- */
+  var anhAI = null, nenGoc = null, phien = 0, moAI = null;
+  function napMoAI() { if (!moAI) moAI = import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm").catch(function (e) { moAI = null; throw e; }); return moAI; }
+  function datNhan(text, kieu) { var tag = $("modeTag"); tag.textContent = text; tag.className = "mode-tag" + (kieu ? " " + kieu : ""); }
+  function chayAI() {
+    var ma = phien, img = goc;
+    var c = document.createElement("canvas"), k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); var cx = c.getContext("2d"); cx.drawImage(img, 0, 0, c.width, c.height);
+    try { var mv = mauVien(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height); nenGoc = { r: mv.r, g: mv.g, b: mv.b }; } catch (e) {}
+    anhAI = "dang"; datNhan("AI đang tách nền…", "dang");
+    $("nenHint").textContent = "Lần đầu máy tải bộ não AI (~40MB, khoảng 20–40 giây); các lần sau rất nhanh. Trong lúc chờ, poster dùng bản tách nhanh.";
+    c.toBlob(function (blob) {
+      napMoAI().then(function (m) {
+        return m.removeBackground(blob, { model: "isnet_fp16", output: { format: "image/png" },
+          progress: function (khoa, xong, tong) { if (ma === phien && tong) datNhan("AI đang tách nền… " + Math.min(99, Math.round(xong / tong * 100)) + "%", "dang"); } });
+      }).then(function (kq) {
+        if (ma !== phien) return; var a = new Image();
+        a.onload = function () { if (ma !== phien) return; anhAI = a; $("nenHint").textContent = "AI tách nền chạy ngay trên máy, miễn phí — ảnh không gửi lên mạng."; xuLyLai(); toast("AI đã tách nền xong ✓"); };
+        a.src = URL.createObjectURL(kq);
+      }).catch(function () {
+        if (ma !== phien) return; anhAI = "loi"; $("nenHint").textContent = "Máy chưa chạy được AI (mất mạng hoặc trình duyệt cũ) — đang dùng cách Nhanh."; xuLyLai();
+      });
+    }, "image/png");
+  }
   function xuLyLai() {
-    if (!goc) return; var r = xuLy(goc); SP = { img: r.img, cutout: r.cutout, scale: S.co / 100 };
+    if (!goc) return; var r, trong = laTrongSuot(goc), coAI = anhAI && typeof anhAI === "object";
+    if (!trong && S.nen === "ai" && coAI) r = xuLy(anhAI, "san", nenGoc);
+    else r = xuLy(goc, S.nen === "giu" ? "giu" : "nhanh");
+    SP = { img: r.img, cutout: r.cutout, scale: S.co / 100 };
     if (r.mau) mauTuDong = r.mau; $("thumb").src = r.img.toDataURL("image/png");
-    var tag = $("modeTag"); tag.textContent = r.cutout ? "Đã tách nền ✓" : "Ảnh có nền – đặt trong khung"; tag.className = "mode-tag" + (r.cutout ? "" : " anh");
+    var them = r.net ? " · đã làm nét" : "";
+    if (trong) datNhan("Ảnh đã tách nền sẵn ✓" + them);
+    else if (S.nen === "ai" && !anhAI) chayAI();
+    else if (S.nen === "ai" && coAI) datNhan("AI đã tách nền ✓" + them);
+    else if (S.nen === "ai" && anhAI === "dang") datNhan("AI đang tách nền…", "dang");
+    else datNhan(r.cutout ? "Đã tách nền nhanh ✓" + them : "Ảnh có nền – đặt trong khung" + them, r.cutout ? "" : "anh");
+    if (S.nen !== "ai") $("nenHint").textContent = S.nen === "giu" ? "Giữ nguyên nền ảnh, đặt sản phẩm trong khung ảnh." : "Xoá nhanh nền trắng / nền một màu (hợp với ảnh nền trơn).";
     veMau(); veLai();
+  }
+  var CHE_NEN = [{ k: "ai", t: "✨ AI tách nền", sub: "Sạch nhất" }, { k: "nhanh", t: "Nhanh", sub: "Nền trắng trơn" }, { k: "giu", t: "Giữ nền", sub: "Ảnh trong khung" }];
+  function veNen() {
+    var box = $("cheDoNen"); box.innerHTML = "";
+    CHE_NEN.forEach(function (f) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", S.nen === f.k);
+      b.innerHTML = f.t + "<small>" + f.sub + "</small>"; b.onclick = function () { if (S.nen === f.k) return; S.nen = f.k; ghi(); veNen(); xuLyLai(); }; box.appendChild(b); });
+  }
+  var PHONG_CACH = [{ k: "tu-nhien", t: "Tự nhiên", sub: "Tươi, cân bằng" }, { k: "sang-trong", t: "Sang trọng", sub: "Serif, ánh vàng" },
+    { k: "tre-trung", t: "Trẻ trung", sub: "Rực, năng động" }, { k: "toi-gian", t: "Tối giản", sub: "Nhẹ, thoáng" }];
+  function vePC() {
+    var box = $("phongCach"); box.innerHTML = "";
+    PHONG_CACH.forEach(function (f) { var b = document.createElement("button"); b.type = "button"; b.className = "pc pc-" + f.k; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", S.pc === f.k);
+      b.innerHTML = "<b>" + f.t + "</b><small>" + f.sub + "</small>"; b.onclick = function () { S.pc = f.k; ghi(); vePC(); veLai(); }; box.appendChild(b); });
   }
 
   /* ---------- màu & khổ ---------- */
@@ -132,7 +211,7 @@
   var hen = 0;
   function veLai(ngay) {
     if (!daTao || !SP) return; clearTimeout(hen);
-    var lam = function () { SP.scale = S.co / 100; the.forEach(function (t, i) { Poster.ve(t.cv, i, H(), SP, S.d, mauDung()); }); };
+    var lam = function () { SP.scale = S.co / 100; the.forEach(function (t, i) { Poster.ve(t.cv, i, H(), SP, S.d, mauDung(), S.pc); }); };
     if (ngay) lam(); else hen = setTimeout(lam, 120);
   }
 
@@ -173,7 +252,7 @@
       .catch(function () { return { bat: false }; }).then(function (j) { return (trangThaiAI = j); });
   }
   function dungAI(i) {
-    var lenh = Poster.cauLenh(i, Poster.bangMau(mauDung()), S.kho);
+    var lenh = Poster.cauLenh(i, Poster.bangMau(mauDung(), S.pc), S.kho, S.pc);
     kiemAI().then(function (st) {
       if (!st.bat) {
         var n = hop("<h3>✨ Dựng cảnh AI — poster " + (i + 1) + "</h3><p>AI dựng lại cảnh như ảnh chụp studio thật, giữ nguyên sản phẩm. Tính năng này tốn phí tạo ảnh nên đang mở cho bản <b>PRO</b>.</p>" +
@@ -202,7 +281,10 @@
   /* ---------- khởi động ---------- */
   doc(); S.d = S.d || {};
   O.forEach(function (k) { var el = $(k); el.value = S.d[k] || ""; el.addEventListener("input", function () { S.d[k] = el.value.trim(); ghi(); veLai(); }); });
-  $("xoaNen").checked = S.xoaNen; $("xoaNen").onchange = function () { S.xoaNen = this.checked; ghi(); xuLyLai(); };
+  if (S.xoaNen === false) S.nen = "giu"; delete S.xoaNen;
+  if (!CHE_NEN.some(function (x) { return x.k === S.nen; })) S.nen = "ai";
+  if (!PHONG_CACH.some(function (x) { return x.k === S.pc; })) S.pc = "tu-nhien";
+  veNen(); vePC();
   $("coSP").value = S.co; $("coSPso").textContent = S.co + "%";
   $("coSP").oninput = function () { S.co = +this.value; $("coSPso").textContent = S.co + "%"; ghi(); veLai(); };
   $("fileInput").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { napAnh(r.result, f.name, true); }; r.readAsDataURL(f); };

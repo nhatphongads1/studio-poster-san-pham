@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -47,7 +47,8 @@
           </div>
         </div>
       </label>
-      <label class="check"><input type="checkbox" id="xoaNen" checked> Tự xoá nền trắng / nền một màu</label>
+      <div class="seg seg-nen" id="cheDoNen" role="radiogroup" aria-label="Cách tách nền"></div>
+      <div class="hint" id="nenHint">AI tách nền chạy ngay trên máy, miễn phí — ảnh không gửi lên mạng.</div>
       <div class="range"><span>Cỡ sản phẩm</span><input type="range" id="coSP" min="70" max="120" value="100"><b id="coSPso">100%</b></div>
       <button class="ghost small" id="btnSample" type="button">Chưa có ảnh? Dùng thử sản phẩm mẫu</button>
     </section>
@@ -69,7 +70,8 @@
     </section>
 
     <section class="step">
-      <h2><span class="num">3</span> Màu thương hiệu</h2>
+      <h2><span class="num">3</span> Phong cách &amp; màu thương hiệu</h2>
+      <div class="pc-grid" id="phongCach" role="radiogroup" aria-label="Phong cách thiết kế"></div>
       <div class="swatches" id="swatches" role="radiogroup" aria-label="Màu thương hiệu"></div>
       <div class="hint" id="mauHint">Tự lấy màu từ ảnh sản phẩm</div>
     </section>
@@ -131,8 +133,8 @@
 </template>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
-<script src="poster.js?v=5"></script>
-<script src="app.js?v=1"></script>
+<script src="poster.js?v=6"></script>
+<script src="app.js?v=2"></script>
 <script src="nhom.js?v=3"></script>
 <script src="gop-y.js?v=2"></script>
 </body>
