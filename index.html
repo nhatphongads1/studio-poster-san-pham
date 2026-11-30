@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Poster Sản Phẩm</title>
+<meta name="description" content="Từ 1 ảnh sản phẩm, tạo bộ 10 poster quảng cáo đồng bộ trong vài giây.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;900&display=swap">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm13 0h2v3h3v2h-3v3h-2v-3h-3v-2h3v-3z"/></svg>
+    </div>
+    <div>
+      <div class="brand-name">Studio Poster Sản Phẩm</div>
+      <div class="brand-sub">1 ảnh sản phẩm → bộ 10 poster quảng cáo đồng bộ</div>
+    </div>
+  </div>
+  <div class="privacy" title="Ảnh không rời khỏi máy của bạn">
+    <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z"/></svg>
+    <span>Ảnh xử lý ngay trên máy, không tải lên mạng</span>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel">
+    <section class="step">
+      <h2><span class="num">1</span> Ảnh sản phẩm</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <div class="drop-empty" id="dropEmpty">
+          <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2zm-6-.17 2.59-2.58L17 11.66 12 16.66l-5-5 1.41-1.41L11 12.83V3h2v9.83z" transform="rotate(180 12 12)"/></svg>
+          <strong>Kéo ảnh sản phẩm vào đây hoặc bấm để chọn</strong>
+          <span>Đẹp nhất: ảnh PNG đã tách nền, hoặc ảnh chụp trên nền trắng</span>
+        </div>
+        <div class="drop-filled" id="dropFilled" hidden>
+          <img id="thumb" alt="Sản phẩm đã chọn">
+          <div class="drop-meta">
+            <strong id="fileName">san-pham.png</strong>
+            <span class="mode-tag" id="modeTag">Đã tách nền</span>
+            <span class="link">Đổi ảnh khác</span>
+          </div>
+        </div>
+      </label>
+      <label class="check"><input type="checkbox" id="xoaNen" checked> Tự xoá nền trắng / nền một màu</label>
+      <div class="range"><span>Cỡ sản phẩm</span><input type="range" id="coSP" min="70" max="120" value="100"><b id="coSPso">100%</b></div>
+      <button class="ghost small" id="btnSample" type="button">Chưa có ảnh? Dùng thử sản phẩm mẫu</button>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">2</span> Thông tin trên poster</h2>
+      <div class="hint">Ô nào để trống thì poster không in chữ đó.</div>
+      <label class="field"><span>Tên sản phẩm</span><input type="text" id="ten" maxlength="50" placeholder="vd: Serum Dưỡng Ẩm Hoa Cúc"></label>
+      <label class="field"><span>Slogan / câu móc</span><input type="text" id="slogan" maxlength="70" placeholder="vd: Da mềm mịn sau 7 ngày"></label>
+      <div class="row2">
+        <label class="field"><span>Giá</span><input type="text" id="gia" maxlength="24" placeholder="vd: 199.000đ"></label>
+        <label class="field"><span>Liên hệ đặt hàng</span><input type="text" id="lienHe" maxlength="40" placeholder="vd: Zalo 09xx xxx xxx"></label>
+      </div>
+      <label class="field"><span>3 lợi ích nổi bật</span>
+        <input type="text" id="li1" maxlength="45" placeholder="Lợi ích 1">
+      </label>
+      <input type="text" id="li2" maxlength="45" placeholder="Lợi ích 2" style="margin-bottom:8px">
+      <input type="text" id="li3" maxlength="45" placeholder="Lợi ích 3">
+    </section>
+
+    <section class="step">
+      <h2><span class="num">3</span> Màu thương hiệu</h2>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Màu thương hiệu"></div>
+      <div class="hint" id="mauHint">Tự lấy màu từ ảnh sản phẩm</div>
+    </section>
+
+    <section class="step">
+      <h2><span class="num">4</span> Khổ poster</h2>
+      <div class="seg" id="formats" role="radiogroup" aria-label="Khổ poster"></div>
+    </section>
+
+    <button class="primary" id="btnCreate" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
+      TẠO BỘ 10 POSTER
+    </button>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-head">
+      <div>
+        <h1>Bộ poster của bạn</h1>
+        <p id="stageSub">Tải ảnh sản phẩm, điền tên – giá – slogan, bấm <b>Tạo bộ 10 poster</b>.</p>
+      </div>
+      <div class="stage-actions">
+        <button class="primary small" id="btnZip" type="button" hidden>⬇ Tải cả bộ 10 tấm (.zip)</button>
+      </div>
+    </div>
+
+    <div class="empty" id="emptyState">
+      <div class="empty-art" aria-hidden="true">
+        <div class="mock"><div class="mock-l1" style="bottom:auto;top:18px"></div><div class="mock-sp"></div><div class="mock-price"></div></div>
+      </div>
+      <h3>Ba bước là có cả bộ poster bán hàng</h3>
+      <ol>
+        <li>Tải 1 ảnh sản phẩm (nền trắng hoặc đã tách nền)</li>
+        <li>Điền tên, giá, slogan, lợi ích</li>
+        <li>Bấm tạo → 10 poster khác bố cục, cùng một màu thương hiệu</li>
+      </ol>
+    </div>
+
+    <div class="results posters" id="results"></div>
+  </section>
+</main>
+
+<footer class="chan-trang">Ứng dụng do Nhật Phong tự làm – mời dùng thử và góp ý</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<template id="cardTpl">
+  <article class="card">
+    <div class="canvas-wrap"><canvas></canvas></div>
+    <div class="card-body">
+      <div class="card-title"><span class="so"></span><span class="ten-vai"></span></div>
+      <div class="card-actions">
+        <button class="primary small btn-dl" type="button">Tải PNG</button>
+        <button class="ghost small btn-ai" type="button">✨ Dựng cảnh AI</button>
+      </div>
+      <div class="ai-kq" hidden></div>
+    </div>
+  </article>
+</template>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="poster.js?v=5"></script>
+<script src="app.js?v=1"></script>
+<script src="nhom.js?v=3"></script>
+<script src="gop-y.js?v=2"></script>
+</body>
+</html>

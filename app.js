@@ -1,0 +1,221 @@
+/* Studio Poster Sản Phẩm — điều khiển giao diện. */
+(function () {
+  "use strict";
+  var MO_KHOA_PRO = false;      // true = mở hết: tải đủ 10 tấm + .zip
+  var SO_TAM_MIEN_PHI = 3;      // bản Thường tải được 3 tấm đầu
+  var ZALO = "https://zalo.me/0793576831";
+  var KHOA = "studio-poster-v1", KHOA_ANH = "studio-poster-v1-anh";
+  var KHO = [{ k: "4:5", H: 1350, sub: "Facebook" }, { k: "1:1", H: 1080, sub: "Vuông" }, { k: "9:16", H: 1920, sub: "TikTok · Story" }];
+  var MAU = ["#1E5BD8", "#0E9F6E", "#E11D48", "#F59E0B", "#7C3AED", "#B45309", "#0F766E", "#EC4899", "#334155"];
+  var O = ["ten", "slogan", "gia", "lienHe", "li1", "li2", "li3"];
+  var MAU_THU = { ten: "Serum Dưỡng Ẩm Hoa Cúc", slogan: "Da mềm mịn, rạng rỡ mỗi sáng", gia: "199.000đ", lienHe: "Inbox Fanpage để đặt hàng",
+    li1: "Chiết xuất hoa cúc dịu nhẹ", li2: "Thấm nhanh, không bết dính", li3: "Dùng được cho da nhạy cảm" };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { mau: "auto", kho: "4:5", co: 100, xoaNen: true, d: {} };
+  var goc = null, SP = null, mauTuDong = "#1E5BD8", daTao = false, the = [];
+
+  function doc() { try { var v = JSON.parse(localStorage.getItem(KHOA) || "null"); if (v) Object.assign(S, v); } catch (e) {} }
+  function ghi() { try { localStorage.setItem(KHOA, JSON.stringify(S)); } catch (e) {} }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("show"); }, 2600); }
+
+  /* ---------- xử lý ảnh: phát hiện nền trong suốt, xoá nền trắng/đơn sắc, cắt sát, lấy màu ---------- */
+  function xuLy(img) {
+    var max = 1400, k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    var w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"); x.drawImage(img, 0, 0, w, h);
+    var data; try { data = x.getImageData(0, 0, w, h); } catch (e) { return { img: c, cutout: true, mau: null }; }
+    var p = data.data, vien = [], i, j;
+    for (i = 0; i < w; i += 2) { vien.push(i, i + (h - 1) * w); } for (j = 0; j < h; j += 2) { vien.push(j * w, j * w + w - 1); }
+    var trong = vien.filter(function (q) { return p[q * 4 + 3] < 16; }).length / vien.length, cutout = trong > .2;
+    if (!cutout && S.xoaNen) {
+      var r = 0, g = 0, b = 0; vien.forEach(function (q) { r += p[q * 4]; g += p[q * 4 + 1]; b += p[q * 4 + 2]; }); r /= vien.length; g /= vien.length; b /= vien.length;
+      var kc = function (q) { var dr = p[q * 4] - r, dg = p[q * 4 + 1] - g, db = p[q * 4 + 2] - b; return Math.sqrt(dr * dr + dg * dg + db * db); };
+      var gan = vien.filter(function (q) { return kc(q) < 40; }).length / vien.length;
+      if (gan > .82) {
+        var tol = 46, seen = new Uint8Array(w * h), st = vien.filter(function (q) { return kc(q) < tol; });
+        st.forEach(function (q) { seen[q] = 1; });
+        while (st.length) { var q = st.pop(), qx = q % w; p[q * 4 + 3] = 0;
+          var nb = [qx > 0 ? q - 1 : -1, qx < w - 1 ? q + 1 : -1, q - w, q + w];
+          for (var n = 0; n < 4; n++) { var z = nb[n]; if (z < 0 || z >= w * h || seen[z]) continue; seen[z] = 1; if (kc(z) < tol) st.push(z); } }
+        // viền mềm: điểm sát nền, hơi giống màu nền thì làm trong một phần
+        for (q = 0; q < w * h; q++) { if (!p[q * 4 + 3]) continue; qx = q % w;
+          if ((qx > 0 && !p[(q - 1) * 4 + 3]) || (qx < w - 1 && !p[(q + 1) * 4 + 3]) || (q >= w && !p[(q - w) * 4 + 3]) || (q + w < w * h && !p[(q + w) * 4 + 3])) {
+            var d0 = kc(q); if (d0 < tol * 2.2) p[q * 4 + 3] = Math.round(255 * Math.max(.25, (d0 - tol) / (tol * 1.2))); } }
+        x.putImageData(data, 0, 0); cutout = true;
+      }
+    }
+    // cắt sát
+    var x0 = w, y0 = h, x1 = 0, y1 = 0;
+    if (cutout) { for (j = 0; j < h; j++) for (i = 0; i < w; i++) if (p[(j * w + i) * 4 + 3] > 16) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } }
+    if (!cutout || x1 <= x0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+    var o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1; o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    return { img: o, cutout: cutout, mau: layMau(p, w, h, cutout) };
+  }
+  function layMau(p, w, h, cutout) {
+    var bin = new Array(24).fill(0), sum = []; for (var b = 0; b < 24; b++) sum.push([0, 0, 0, 0]);
+    for (var q = 0; q < w * h; q += 3) { var a = p[q * 4 + 3]; if (cutout ? a < 200 : false) continue;
+      if (!cutout) { var qx = q % w, qy = (q / w) | 0; if (qx < w * .15 || qx > w * .85 || qy < h * .15 || qy > h * .85) continue; }
+      var r = p[q * 4], g = p[q * 4 + 1], bl = p[q * 4 + 2], mx = Math.max(r, g, bl), mn = Math.min(r, g, bl), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
+      if (s < .25 || l < .12 || l > .9) continue;
+      var hh = 0, d = mx - mn; hh = mx === r ? ((g - bl) / d + 6) % 6 : mx === g ? (bl - r) / d + 2 : (r - g) / d + 4;
+      var k = Math.floor(hh * 4) % 24; bin[k] += s; sum[k][0] += r * s; sum[k][1] += g * s; sum[k][2] += bl * s; sum[k][3] += s; }
+    var best = bin.indexOf(Math.max.apply(null, bin)); if (bin[best] < 30) return null;
+    var t = sum[best]; return "#" + [t[0] / t[3], t[1] / t[3], t[2] / t[3]].map(function (v) { return ("0" + Math.round(v).toString(16)).slice(-2); }).join("");
+  }
+
+  function napAnh(src, ten, luu, xong) {
+    var im = new Image();
+    im.onload = function () {
+      goc = im; xuLyLai(); $("fileName").textContent = ten || "san-pham.png";
+      $("dropEmpty").hidden = true; $("dropFilled").hidden = false; if (xong) xong();
+      if (luu) { try { var c = document.createElement("canvas"), k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        localStorage.setItem(KHOA_ANH, JSON.stringify({ ten: ten, src: c.toDataURL("image/png") })); } catch (e) {} }
+    };
+    im.onerror = function () { toast("Không đọc được ảnh này, anh/chị thử ảnh JPG hoặc PNG khác nhé."); };
+    im.src = src;
+  }
+  function xuLyLai() {
+    if (!goc) return; var r = xuLy(goc); SP = { img: r.img, cutout: r.cutout, scale: S.co / 100 };
+    if (r.mau) mauTuDong = r.mau; $("thumb").src = r.img.toDataURL("image/png");
+    var tag = $("modeTag"); tag.textContent = r.cutout ? "Đã tách nền ✓" : "Ảnh có nền – đặt trong khung"; tag.className = "mode-tag" + (r.cutout ? "" : " anh");
+    veMau(); veLai();
+  }
+
+  /* ---------- màu & khổ ---------- */
+  function mauDung() { return S.mau === "auto" ? mauTuDong : S.mau; }
+  function veMau() {
+    var box = $("swatches"); box.innerHTML = "";
+    var au = document.createElement("button"); au.type = "button"; au.className = "sw sw-auto"; au.textContent = "Tự lấy"; au.title = "Tự lấy màu từ ảnh sản phẩm";
+    au.style.boxShadow = "inset 0 0 0 30px " + mauTuDong; au.setAttribute("role", "radio"); au.setAttribute("aria-checked", S.mau === "auto");
+    au.onclick = function () { S.mau = "auto"; doiMau(); }; box.appendChild(au);
+    MAU.forEach(function (m) { var b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = m; b.title = m;
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", S.mau === m); b.onclick = function () { S.mau = m; doiMau(); }; box.appendChild(b); });
+    var cu = document.createElement("label"); cu.className = "sw sw-custom"; cu.title = "Chọn màu khác";
+    var inp = document.createElement("input"); inp.type = "color"; inp.value = mauDung(); inp.oninput = function () { S.mau = inp.value; doiMau(true); };
+    cu.appendChild(inp); box.appendChild(cu);
+    $("mauHint").textContent = S.mau === "auto" ? "Tự lấy màu từ ảnh sản phẩm: " + mauTuDong.toUpperCase() : "Màu đang dùng: " + mauDung().toUpperCase();
+  }
+  function doiMau(giuO) { ghi(); if (!giuO) veMau(); else $("mauHint").textContent = "Màu đang dùng: " + mauDung().toUpperCase(); veLai(); }
+  function veKho() {
+    var box = $("formats"); box.innerHTML = "";
+    KHO.forEach(function (f) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", S.kho === f.k);
+      b.innerHTML = f.k + "<small>" + f.sub + "</small>"; b.onclick = function () { S.kho = f.k; ghi(); veKho(); veLai(); }; box.appendChild(b); });
+  }
+  function H() { return (KHO.filter(function (f) { return f.k === S.kho; })[0] || KHO[0]).H; }
+
+  /* ---------- tạo & vẽ ---------- */
+  function choFont() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var ds = ['900 40px "Be Vietnam Pro"', '800 40px "Be Vietnam Pro"', '700 40px "Be Vietnam Pro"', '600 40px "Be Vietnam Pro"', '500 40px "Be Vietnam Pro"', '700 40px "Playfair Display"', '900 40px "Playfair Display"'];
+    return Promise.race([Promise.all(ds.map(function (f) { return document.fonts.load(f, "Ấộữ"); })), new Promise(function (r) { setTimeout(r, 3500); })]);
+  }
+  function taoBo() {
+    if (!SP) { toast("Anh/chị tải ảnh sản phẩm trước nhé (hoặc bấm Dùng thử sản phẩm mẫu)."); $("drop").scrollIntoView({ behavior: "smooth" }); return; }
+    var nut = $("btnCreate"); nut.disabled = true;
+    choFont().then(function () {
+      var box = $("results"); box.innerHTML = ""; the = [];
+      Poster.BO_CUC.forEach(function (bc, i) {
+        var el = $("cardTpl").content.firstElementChild.cloneNode(true);
+        el.querySelector(".so").textContent = i + 1; el.querySelector(".ten-vai").textContent = bc.ten;
+        var dl = el.querySelector(".btn-dl"); if (!MO_KHOA_PRO && i >= SO_TAM_MIEN_PHI) dl.innerHTML = '🔒 Tải PNG <span class="pro">PRO</span>';
+        dl.onclick = function () { taiMot(i); }; el.querySelector(".btn-ai").onclick = function () { dungAI(i); };
+        box.appendChild(el); the.push({ el: el, cv: el.querySelector("canvas") });
+      });
+      daTao = true; veLai(true); $("emptyState").hidden = true; $("btnZip").hidden = false;
+      $("btnZip").innerHTML = MO_KHOA_PRO ? "⬇ Tải cả bộ 10 tấm (.zip)" : '⬇ Tải cả bộ 10 tấm (.zip) <span class="pro">PRO</span>';
+      $("stageSub").innerHTML = "Sửa chữ, đổi màu, đổi khổ ở bên trái — cả 10 poster tự cập nhật.";
+      nut.disabled = false; if (innerWidth < 900) box.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+  var hen = 0;
+  function veLai(ngay) {
+    if (!daTao || !SP) return; clearTimeout(hen);
+    var lam = function () { SP.scale = S.co / 100; the.forEach(function (t, i) { Poster.ve(t.cv, i, H(), SP, S.d, mauDung()); }); };
+    if (ngay) lam(); else hen = setTimeout(lam, 120);
+  }
+
+  /* ---------- tải về ---------- */
+  function tenFile(i) { return "poster-" + ("0" + (i + 1)).slice(-2) + "-" + Poster.BO_CUC[i].ma + "-" + S.kho.replace(":", "x") + ".png"; }
+  function luuBlob(blob, ten) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ten; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function sauTai() { if (window.hienGopY) window.hienGopY(); if (window.moiVaoNhom) window.moiVaoNhom(); }
+  function taiMot(i) {
+    if (!MO_KHOA_PRO && i >= SO_TAM_MIEN_PHI) return hopPro("Tải poster " + (i + 1));
+    the[i].cv.toBlob(function (b) { luuBlob(b, tenFile(i)); toast("Đã tải poster " + (i + 1) + "."); sauTai(); }, "image/png");
+  }
+  function taiZip() {
+    if (!MO_KHOA_PRO) return hopPro("Tải cả bộ .zip");
+    if (!window.JSZip) return toast("Chưa tải xong công cụ nén, anh/chị chờ vài giây rồi bấm lại nhé.");
+    var z = new JSZip(), xong = 0; toast("Đang nén 10 poster…");
+    the.forEach(function (t, i) { t.cv.toBlob(function (b) { z.file(tenFile(i), b); if (++xong === 10)
+      z.generateAsync({ type: "blob" }).then(function (blob) { luuBlob(blob, "bo-10-poster-" + S.kho.replace(":", "x") + ".zip"); toast("Đã tải cả bộ 10 poster."); sauTai(); }); }, "image/png"); });
+  }
+
+  /* ---------- hộp thoại ---------- */
+  function hop(html) {
+    var nen = document.createElement("div"); nen.className = "modal-nen"; nen.innerHTML = '<div class="modal" role="dialog">' + html + "</div>";
+    nen.onclick = function (e) { if (e.target === nen || e.target.classList.contains("dong")) nen.remove(); };
+    document.body.appendChild(nen); return nen;
+  }
+  function hopPro(viec) {
+    hop("<h3>🔒 " + viec + " là tính năng PRO</h3><p>Bản Thường: xem đủ 10 poster, tải miễn phí 3 tấm đầu.</p>" +
+      "<ul><li>Tải đủ 10 poster + cả bộ .zip</li><li>Dựng cảnh AI như ảnh chụp thật</li><li>Đủ 3 khổ 4:5 · 1:1 · 9:16</li></ul>" +
+      '<p><b>Bản PRO: 99K</b> — nhắn Zalo cho Phong để mở khoá.</p><div class="nut-hang"><a class="primary small btn-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo mở PRO</a>' +
+      '<button class="ghost small dong" type="button">Để sau</button></div>');
+  }
+  var trangThaiAI = null;
+  function kiemAI() {
+    if (trangThaiAI) return Promise.resolve(trangThaiAI);
+    if (location.protocol === "file:") return Promise.resolve(trangThaiAI = { bat: false });
+    return fetch("api/tao-anh-ai", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : { bat: false }; })
+      .catch(function () { return { bat: false }; }).then(function (j) { return (trangThaiAI = j); });
+  }
+  function dungAI(i) {
+    var lenh = Poster.cauLenh(i, Poster.bangMau(mauDung()), S.kho);
+    kiemAI().then(function (st) {
+      if (!st.bat) {
+        var n = hop("<h3>✨ Dựng cảnh AI — poster " + (i + 1) + "</h3><p>AI dựng lại cảnh như ảnh chụp studio thật, giữ nguyên sản phẩm. Tính năng này tốn phí tạo ảnh nên đang mở cho bản <b>PRO</b>.</p>" +
+          "<p>Miễn phí: sao chép câu lệnh dưới đây, dán vào ChatGPT hoặc Gemini kèm ảnh sản phẩm của bạn.</p><textarea readonly></textarea>" +
+          '<div class="nut-hang"><button class="primary small chep" type="button">📋 Sao chép câu lệnh</button><a class="ghost small" href="' + ZALO + '" target="_blank" rel="noopener">Mở PRO qua Zalo</a>' +
+          '<button class="ghost small dong" type="button">Đóng</button></div>');
+        var ta = n.querySelector("textarea"); ta.value = lenh;
+        n.querySelector(".chep").onclick = function () { ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(lenh) : Promise.reject()).then(function () { toast("Đã sao chép câu lệnh AI."); },
+          function () { try { document.execCommand("copy"); toast("Đã sao chép câu lệnh AI."); } catch (e) { toast("Bôi đen ô chữ rồi sao chép nhé."); } }); };
+        return;
+      }
+      var kq = the[i].el.querySelector(".ai-kq"), nut = the[i].el.querySelector(".btn-ai"); kq.hidden = false; nut.disabled = true;
+      kq.innerHTML = '<div class="loading"><div class="spinner"></div><span>AI đang dựng cảnh, khoảng 20–40 giây…</span></div>';
+      var c = document.createElement("canvas"), k = Math.min(1, 1024 / Math.max(SP.img.width, SP.img.height)); c.width = Math.round(SP.img.width * k); c.height = Math.round(SP.img.height * k);
+      c.getContext("2d").drawImage(SP.img, 0, 0, c.width, c.height);
+      fetch("api/tao-anh-ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ anh: c.toDataURL("image/png"), lenh: lenh, kho: S.kho }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) { nut.disabled = false;
+          if (!x.ok || !x.j.anh) { kq.innerHTML = '<div class="hint">AI chưa dựng được (' + (x.j.loi || "lỗi") + "). Thử lại sau ít phút nhé.</div>"; return; }
+          kq.innerHTML = '<img alt="Cảnh AI"><div class="hint">Ảnh AI chưa có chữ. Soi kỹ nhãn sản phẩm trước khi dùng.</div><button class="ghost small" type="button">Tải ảnh AI</button>';
+          kq.querySelector("img").src = x.j.anh; kq.querySelector("button").onclick = function () { fetch(x.j.anh).then(function (r) { return r.blob(); }).then(function (b) { luuBlob(b, "canh-ai-" + (i + 1) + ".png"); sauTai(); }); };
+        }).catch(function () { nut.disabled = false; kq.innerHTML = '<div class="hint">Mất kết nối, thử lại nhé.</div>'; });
+    });
+  }
+
+  /* ---------- khởi động ---------- */
+  doc(); S.d = S.d || {};
+  O.forEach(function (k) { var el = $(k); el.value = S.d[k] || ""; el.addEventListener("input", function () { S.d[k] = el.value.trim(); ghi(); veLai(); }); });
+  $("xoaNen").checked = S.xoaNen; $("xoaNen").onchange = function () { S.xoaNen = this.checked; ghi(); xuLyLai(); };
+  $("coSP").value = S.co; $("coSPso").textContent = S.co + "%";
+  $("coSP").oninput = function () { S.co = +this.value; $("coSPso").textContent = S.co + "%"; ghi(); veLai(); };
+  $("fileInput").onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { napAnh(r.result, f.name, true); }; r.readAsDataURL(f); };
+  var dr = $("drop");
+  ["dragenter", "dragover"].forEach(function (ev) { dr.addEventListener(ev, function (e) { e.preventDefault(); dr.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (ev) { dr.addEventListener(ev, function (e) { e.preventDefault(); dr.classList.remove("over"); }); });
+  dr.addEventListener("drop", function (e) { var f = e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { var r = new FileReader(); r.onload = function () { napAnh(r.result, f.name, true); }; r.readAsDataURL(f); } });
+  $("btnSample").onclick = function () {
+    O.forEach(function (k) { if (!S.d[k]) { S.d[k] = MAU_THU[k]; $(k).value = MAU_THU[k]; } }); ghi();
+    try { localStorage.removeItem(KHOA_ANH); } catch (e) {}
+    napAnh("mau/san-pham-mau.png", "san-pham-mau.png", false, taoBo);
+  };
+  $("btnCreate").onclick = taoBo; $("btnZip").onclick = taiZip;
+  veMau(); veKho();
+  try { var a = JSON.parse(localStorage.getItem(KHOA_ANH) || "null"); if (a && a.src) napAnh(a.src, a.ten, false); } catch (e) {}
+})();
