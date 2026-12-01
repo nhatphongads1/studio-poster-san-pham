@@ -239,11 +239,35 @@
     nen.onclick = function (e) { if (e.target === nen || e.target.classList.contains("dong")) nen.remove(); };
     document.body.appendChild(nen); return nen;
   }
+  /* ---------- Affiliate Affitor: mã khách cố định trên máy + ghi lead khi bấm Nhắn Zalo ---------- */
+  var KHOA_MA = "studio-poster-ma-khach";
+  function maKhach() {
+    var ma = null; try { ma = localStorage.getItem(KHOA_MA); } catch (e) {}
+    if (!/^SP[A-Z0-9]{6}$/.test(ma || "")) { var cs = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", a = new Uint32Array(6); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 1e9; });
+      ma = "SP"; for (var i = 0; i < 6; i++) ma += cs[a[i] % cs.length]; try { localStorage.setItem(KHOA_MA, ma); } catch (e) {} }
+    return ma;
+  }
+  function clickAffitor() {
+    try { if (window.affitor && typeof window.affitor.getClickId === "function") { var c = window.affitor.getClickId(); if (c) return c; } } catch (e) {}
+    var m = document.cookie.match(/(?:^|;\s*)affitor_click_id=([^;]+)/); return m ? decodeURIComponent(m[1]) : null;
+  }
+  var daGhiLead = false;
+  function ghiLead() {
+    var click = clickAffitor(); if (!click || daGhiLead) return; daGhiLead = true; var ma = maKhach();
+    try { if (window.affitor && typeof window.affitor.signup === "function") window.affitor.signup(ma); } catch (e) {}
+    if (location.protocol !== "file:") fetch("api/affitor", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ viec: "lead", ma: ma, click_id: click }) }).catch(function () {});
+  }
   function hopPro(viec) {
-    hop("<h3>🔒 " + viec + " là tính năng PRO</h3><p>Bản Thường: xem đủ 10 poster, tải miễn phí 3 tấm đầu.</p>" +
+    var ma = maKhach();
+    var n = hop("<h3>🔒 " + viec + " là tính năng PRO</h3><p>Bản Thường: xem đủ 10 poster, tải miễn phí 3 tấm đầu.</p>" +
       "<ul><li>Tải đủ 10 poster + cả bộ .zip</li><li>Dựng cảnh AI như ảnh chụp thật</li><li>Đủ 3 khổ 4:5 · 1:1 · 9:16</li></ul>" +
-      '<p><b>Bản PRO: 99K</b> — nhắn Zalo cho Phong để mở khoá.</p><div class="nut-hang"><a class="primary small btn-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo mở PRO</a>' +
+      '<p><b>Bản PRO: 99K</b> — nhắn Zalo cho Phong để mở khoá, gửi kèm <b>mã khách</b> của bạn:</p>' +
+      '<div class="ma-khach"><span>Mã khách</span><b>' + ma + '</b><button class="ghost small chep-ma" type="button">📋 Chép mã</button></div>' +
+      '<div class="nut-hang"><a class="primary small btn-zalo" href="' + ZALO + '" target="_blank" rel="noopener">Nhắn Zalo mở PRO</a>' +
       '<button class="ghost small dong" type="button">Để sau</button></div>');
+    n.querySelector(".btn-zalo").addEventListener("click", ghiLead);
+    n.querySelector(".chep-ma").onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(ma) : Promise.reject()).then(function () { toast("Đã chép mã khách " + ma + "."); }, function () { toast("Mã khách của bạn: " + ma); }); };
   }
   var trangThaiAI = null;
   function kiemAI() {

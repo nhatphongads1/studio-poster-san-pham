@@ -259,3 +259,7 @@ textarea:focus,input[type=text]:focus{border-color:var(--blue); box-shadow:0 0 0
 .pc[aria-checked=true]{border-color:var(--blue); box-shadow:0 0 0 3px rgba(30,91,216,.14)}
 .link-hd{display:inline-flex;margin-top:14px;text-decoration:none}
 .chan-trang a{color:var(--blue);font-weight:600;text-decoration:none}
+.ma-khach{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#EAF1FF;border:1px dashed #9DB8F2;border-radius:12px;padding:10px 12px;margin:4px 0 12px}
+.ma-khach span{font-size:12px;color:#56627A}
+.ma-khach b{font-size:20px;letter-spacing:2px;color:#0F3A99;font-family:ui-monospace,Consolas,monospace}
+.ma-khach .chep-ma{margin-left:auto}

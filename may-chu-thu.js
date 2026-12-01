@@ -10,13 +10,15 @@ try {
   }
 } catch (e) { /* chưa có .env: app vẫn chạy, Dựng cảnh AI ở trạng thái tắt */ }
 const taoAnhAI = require("./api/tao-anh-ai.js");
+const affitor = require("./api/affitor.js");
 const LOAI = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml",
   ".ttf": "font/ttf", ".woff2": "font/woff2", ".json": "application/json" };
 http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split("?")[0]);
-  if (url === "/api/tao-anh-ai") {
-    let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { req.body = b; taoAnhAI(req, res); });
+  if (url === "/api/tao-anh-ai" || url === "/api/affitor") {
+    const xuLy = url === "/api/affitor" ? affitor : taoAnhAI;
+    let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { req.body = b; xuLy(req, res); });
     return;
   }
   const p = path.normalize(path.join(GOC, url.endsWith("/") ? url + "index.html" : url));

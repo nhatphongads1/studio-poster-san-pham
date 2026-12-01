@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ghi đơn PRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{--xanh:#1E5BD8;--dam:#0F3A99;--chu:#0F1B33;--phu:#56627A;--vien:#DCE4F2}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F7FC;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--chu)}
+main{max-width:520px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}
+.phu{color:var(--phu);font-size:14px;line-height:1.55;margin:0 0 18px}
+.the{background:#fff;border:1px solid var(--vien);border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(15,27,51,.06);margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;color:var(--phu);margin:10px 0 6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--vien);border-radius:12px;background:#fff;color:var(--chu)}
+input:focus{outline:2px solid #BFD3FA;border-color:var(--xanh)}
+#ma{text-transform:uppercase;letter-spacing:2px;font-family:ui-monospace,Consolas,monospace}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;width:100%;margin-top:14px}
+.chinh{background:var(--xanh);color:#fff}
+.phu-nut{background:#fff;color:var(--xanh);border:1px solid var(--vien)}
+button:disabled{opacity:.6;cursor:wait}
+.kq{margin-top:14px;font-size:14px;line-height:1.6;border-radius:12px;padding:12px 14px;display:none}
+.kq.tot{display:block;background:#E8F7F0;color:#0D5E46}
+.kq.xau{display:block;background:#FDECEC;color:#8A1C1C}
+.kq.tin{display:block;background:#EAF1FF;color:#163A80}
+ul{margin:6px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ghi đơn PRO đã thu tiền</h1>
+  <p class="phu">Trang riêng của Phong. Khách chuyển khoản xong, gửi <b>mã khách</b> (dạng SPxxxxxx, hiện trong hộp PRO của app) → nhập vào đây để Affitor tính hoa hồng cho người giới thiệu. Khách không đến từ link giới thiệu thì đơn vẫn ghi, chỉ là không có hoa hồng.</p>
+
+  <section class="the">
+    <label for="ma">Mã khách</label>
+    <input id="ma" maxlength="8" placeholder="SP3K7QXM" autocomplete="off">
+    <label for="tien">Số tiền đã nhận (đồng)</label>
+    <input id="tien" type="number" inputmode="numeric" value="99000" min="1000" step="1000">
+    <label for="mk">Mật khẩu quản trị</label>
+    <input id="mk" type="password" autocomplete="current-password" placeholder="Mật khẩu anh đặt ở Vercel">
+    <button class="chinh" id="ghi" type="button">Ghi đơn PRO</button>
+    <button class="phu-nut" id="kiem" type="button">Kiểm tra kết nối Affitor</button>
+    <div class="kq" id="kq" role="status" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  function bao(kieu, html) { var k = $("kq"); k.className = "kq " + kieu; k.innerHTML = html; }
+  function goi(body) {
+    return fetch("api/affitor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); });
+  }
+  var LOI = { "sai-mat-khau": "Sai mật khẩu quản trị.", "chua-co-khoa-affitor": "Chưa dán khoá Affitor (AFFITOR_API_KEY) ở Vercel.",
+    "ma-khach-khong-dung": "Mã khách phải dạng SP + 6 ký tự, ví dụ SP3K7QXM.", "so-tien-khong-dung": "Số tiền chưa đúng.", "khong-goi-duoc-affitor": "Không gọi được Affitor, thử lại sau." };
+  $("ghi").onclick = function () {
+    var nut = this, ma = $("ma").value.trim().toUpperCase();
+    if (!/^SP[A-Z0-9]{6}$/.test(ma)) return bao("xau", LOI["ma-khach-khong-dung"]);
+    nut.disabled = true; bao("tin", "Đang ghi đơn…");
+    goi({ viec: "sale", ma: ma, so_tien: Number($("tien").value), mat_khau: $("mk").value }).then(function (x) {
+      nut.disabled = false; var j = x.j || {};
+      if (j.trung) return bao("tin", "Đơn của mã <b>" + ma + "</b> đã được ghi từ trước — không ghi lặp.");
+      if (!j.ok) return bao("xau", LOI[j.loi] || ("Chưa ghi được (" + (j.loi || j.status || x.s) + ")."));
+      bao("tot", j.attributed ? "✅ Đã ghi đơn <b>" + ma + "</b>. Khách đến từ link giới thiệu → Affitor đã tính hoa hồng cho partner." :
+        "✅ Đã ghi đơn <b>" + ma + "</b>. Khách tự tìm đến (không qua link giới thiệu) → không có hoa hồng.");
+    }).catch(function () { nut.disabled = false; bao("xau", "Mất kết nối, thử lại nhé."); });
+  };
+  var TEN = { profile: "Hồ sơ chương trình", economics: "Mức hoa hồng", payout: "Trả tiền partner", payments: "Ghi nhận bán hàng", tracking: "Mã theo dõi trên web", live: "Chạy thử trọn vòng" };
+  $("kiem").onclick = function () {
+    var nut = this; nut.disabled = true; bao("tin", "Đang hỏi Affitor…");
+    goi({ viec: "kiem-tra", mat_khau: $("mk").value }).then(function (x) {
+      nut.disabled = false; var j = x.j || {};
+      if (!j.ok) return bao("xau", LOI[j.loi] || ("Chưa kiểm được (" + (j.loi || j.status || x.s) + ")."));
+      var ds = Object.keys(j.cong || {}).map(function (k) { var c = j.cong[k]; return "<li>" + (c.status === "pass" ? "✅" : "⏳") + " " + (TEN[k] || k) + (c.next_action ? " — cần: <i>" + c.next_action + "</i>" : "") + "</li>"; }).join("");
+      bao(j.integration_verified ? "tot" : "tin", "<b>Trạng thái:</b> " + (j.state || "?") + "<ul>" + ds + "</ul>");
+    }).catch(function () { nut.disabled = false; bao("xau", "Mất kết nối, thử lại nhé."); });
+  };
+})();
+</script>
+</body>
+</html>
